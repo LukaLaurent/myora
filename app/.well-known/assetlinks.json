@@ -1,0 +1,4 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "com.novafox.myora", "sha256_cert_fingerprints": ["91:EF:60:55:07:E4:2E:B3:54:10:D3:58:1B:A1:DB:14:8C:46:5B:BD:4B:6D:AD:02:CA:1D:D8:99:98:6E:B6:17"] }
+}]

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F3EF">
+<title>Myora</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Track which muscles you trained and when they are ready again. Muscle map, recovery timer and a library of 155 exercises.">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<div id="boot"><div class="boot-in"><img src="assets/icon.svg" alt=""><div class="boot-name">Myora</div><div class="boot-nova"><img src="assets/nova-icon.svg" alt=""><span data-t="powered"></span></div></div></div>
+
+<div class="app">
+  <header class="top">
+    <button class="icon-btn menu-btn" id="menuBtn" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="brand"><img src="assets/icon.svg" alt=""><span>Myora</span></div>
+    <nav class="tabs" id="tabs">
+      <div class="drawer-brand"><img src="assets/icon.svg" alt=""><span>Myora</span></div>
+      <button data-tab="body" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.3"/><path d="M5.5 7.5l6.5 4.5 6.5-4.5"/><path d="M12 12v4.5"/><path d="M12 16.5l-3 4.5M12 16.5l3 4.5"/></svg><span data-t="tabBody"></span></button>
+      <button data-tab="exercises"><svg viewBox="0 0 24 24"><path d="M3.5 12h17"/><rect x="5" y="7.5" width="3" height="9" rx="1.2"/><rect x="16" y="7.5" width="3" height="9" rx="1.2"/><path d="M2.5 10v4M21.5 10v4"/></svg><span data-t="tabExercises"></span></button>
+      <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg><span data-t="tabSettings"></span></button>
+      <button data-tab="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg><span data-t="tabAbout"></span></button>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-body">
+      <div class="layout" id="layout">
+        <div class="map card" id="map">
+          <div class="map-head">
+            <div class="legend">
+              <span><i class="dot ready"></i><span data-t="ready"></span></span>
+              <span><i class="dot recovering"></i><span data-t="recovering"></span></span>
+            </div>
+            <div class="seg side-toggle" id="sideToggle">
+              <button data-side="front" class="active" data-t="front"></button>
+              <button data-side="back" data-t="back"></button>
+            </div>
+          </div>
+          <div class="figures" id="figures" data-side="front">
+            <div class="zoom" id="zoom">
+              <figure class="fig" data-view="front"><div class="fig-svg" id="fig-front"></div><figcaption data-t="front"></figcaption></figure>
+              <figure class="fig" data-view="back"><div class="fig-svg" id="fig-back"></div><figcaption data-t="back"></figcaption></figure>
+            </div>
+          </div>
+          <div class="zoom-ctl" id="zoomCtl">
+            <button data-z="in" data-t-label="zoomIn"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+            <button data-z="out" data-t-label="zoomOut"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+            <button data-z="fit" data-t-label="zoomFit"><svg viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/></svg></button>
+          </div>
+        </div>
+        <aside class="panel card" id="panel"></aside>
+      </div>
+    </section>
+
+    <section class="view scroll" id="view-exercises">
+      <div class="lib">
+        <div class="lib-title"><h1 data-t="tabExercises"></h1><span class="lib-count" id="libCount"></span></div>
+        <div class="lib-head">
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <input id="libSearch" type="search" autocomplete="off" spellcheck="false">
+            <button class="search-x" id="libX" type="button" data-t-label="close" hidden><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+          </label>
+          <div class="lib-filters">
+            <button class="pick" id="libMuscle" type="button">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.3"/><path d="M5.5 7.5l6.5 4.5 6.5-4.5"/><path d="M12 12v4.5"/><path d="M12 16.5l-3 4.5M12 16.5l3 4.5"/></svg>
+              <span id="libMuscleName"></span>
+              <svg class="pick-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              <span class="pick-x" id="libMuscleX" role="button" data-t-label="clear"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+            </button>
+            <div class="chips" id="libEq"></div>
+          </div>
+        </div>
+        <div class="lib-list" id="libList"></div>
+      </div>
+    </section>
+
+    <section class="view scroll" id="view-settings">
+      <div class="narrow">
+        <h1 data-t="tabSettings"></h1>
+        <div class="card setting">
+          <h3 data-t="language"></h3>
+          <div class="seg" id="langSeg">
+            <button data-v="en">English</button>
+            <button data-v="fr">Français</button>
+          </div>
+        </div>
+        <div class="card setting">
+          <h3 data-t="theme"></h3>
+          <div class="seg" id="themeSeg">
+            <button data-v="light" data-t="light"></button>
+            <button data-v="system" data-t="system"></button>
+            <button data-v="dark" data-t="dark"></button>
+          </div>
+        </div>
+        <div class="card setting">
+          <div><h3 data-t="restTitle"></h3><p data-t="restText"></p></div>
+          <div class="stepper">
+            <button id="restMinus" data-t-label="less"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+            <span id="restVal"></span>
+            <button id="restPlus" data-t-label="moreTime"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+          </div>
+        </div>
+        <div class="card setting">
+          <div><h3 data-t="styleTitle"></h3><p data-t="styleText"></p></div>
+          <div class="seg" id="styleSeg">
+            <button data-v="detailed" data-t="styleNew"></button>
+            <button data-v="classic" data-t="styleOld"></button>
+          </div>
+        </div>
+        <div class="card setting">
+          <div><h3 data-t="resetTitle"></h3><p data-t="resetText"></p></div>
+          <button class="btn danger" id="resetAll" data-t="resetBtn"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view scroll" id="view-about">
+      <div class="narrow">
+        <div class="card about">
+          <img src="assets/icon.svg" alt="">
+          <h1>Myora</h1>
+          <p class="ver"><span data-t="version"></span> <span id="ver"></span></p>
+          <p class="about-text" data-t="aboutText"></p>
+          <a class="studio" href="https://novafox.fr" target="_blank" rel="noopener">
+            <span class="studio-icon"><img src="assets/nova-icon.svg" alt=""></span>
+            <span class="studio-text"><span class="studio-name" data-t="madeBy"></span><span class="studio-sub" data-t="studioSub"></span></span>
+            <svg class="studio-go" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="xov" id="xov"><div class="xov-box" id="xovBox" role="dialog" aria-modal="true"></div></div>
+<div class="modal" id="modal"><div class="modal-box"><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-actions"><button class="btn ghost" id="modalNo"></button><button class="btn danger" id="modalYes"></button></div></div></div>
+
+<script src="src/body.js"></script>
+<script src="src/data.js"></script>
+<script src="src/library.js"></script>
+<script src="src/figure.js"></script>
+<script src="src/motion.js"></script>
+<script src="src/app.js"></script>
+<script src="src/getapp.js"></script>
+</body>
+</html>

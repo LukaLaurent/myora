@@ -1,0 +1,10 @@
+logs/
+data/
+screenshots/
+node_modules/
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+*.keystore
+keystore.properties
