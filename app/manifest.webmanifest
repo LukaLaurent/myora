@@ -4,7 +4,7 @@
   "description": "Track which muscles you trained and when they are ready again.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "portrait",
   "background_color": "#20252B",
   "theme_color": "#20252B",

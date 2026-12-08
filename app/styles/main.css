@@ -167,6 +167,9 @@ main {
 .zoom.anim { transition: transform 240ms var(--ease); }
 .map.zoomed .figures { cursor: grab; }
 .map.zoomed .figures:active { cursor: grabbing; }
+.share-btn { position: absolute; left: 16px; top: 72px; z-index: 2; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); color: var(--text-muted); cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.share-btn:hover { background: var(--surface-2); color: var(--text); }
+.share-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .zoom-ctl { position: absolute; right: 16px; top: 72px; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
 .zoom-ctl button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .zoom-ctl button:hover { background: var(--surface-2); color: var(--text); }
@@ -459,6 +462,11 @@ line.mo-far { stroke: var(--mo-far); }
 .mchip.s i { background: color-mix(in srgb, var(--orange) 36%, var(--muscle)); }
 
 .xov-box.ov-pick { max-width: 580px; padding: 22px 24px 24px; }
+.xov-box.ov-share { max-width: 460px; padding: 22px 24px 24px; }
+.sh-img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(90dvh - 190px); margin: 0 auto; border-radius: var(--r-md); border: 1px solid var(--border); }
+.sh-msg { margin: 12px 0 0; color: var(--text-muted); font-size: 14px; text-align: center; }
+.sh-actions { display: flex; gap: 10px; margin-top: 16px; }
+.sh-actions .btn { flex: 1; justify-content: center; }
 .pk-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
 .pk-head h2 { font-size: 20px; }
 .pk-head .icon-btn { margin-right: -8px; }
@@ -557,6 +565,7 @@ line.mo-far { stroke: var(--mo-far); }
   .layout.open .map-head { justify-content: center; }
   .figures { margin-top: 4px; }
   .zoom-ctl { right: 12px; top: 56px; }
+  .share-btn { left: 12px; top: 56px; }
   .panel {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
     height: 150px; overflow: hidden; padding: 0 18px calc(16px + env(safe-area-inset-bottom));
@@ -601,6 +610,7 @@ line.mo-far { stroke: var(--mo-far); }
 @media (max-height: 560px) and (min-width: 721px) {
   :root { --top: 56px; --gap: 12px; }
   .zoom-ctl { display: none; }
+  .share-btn { left: 8px; top: auto; bottom: 8px; width: 36px; height: 36px; }
   .map { padding: 12px 18px 14px; }
   .panel { padding: 18px; }
   .layout { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); }
@@ -630,6 +640,7 @@ line.mo-far { stroke: var(--mo-far); }
   .xc-name { font-size: 15px; }
   .xov { align-items: flex-end; padding: 0; }
   .xov-box { max-width: none; max-height: 92dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; transform: translateY(48px); padding-bottom: env(safe-area-inset-bottom); }
+  .xov-box.ov-share { max-width: none; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
   .xov-box.ov-pick { max-width: none; padding: 18px 18px 24px; }
   .xd-stage { height: 230px; }
   .xd-body { padding: 18px 18px 22px; }
@@ -652,4 +663,3 @@ line.mo-far { stroke: var(--mo-far); }
 #getapp .ga-dl { background: var(--orange); color: var(--on-orange); }
 #getapp .ga-open { border: 1px solid #3A424B; color: #F5F3EF; }
 #getapp .ga-steps { margin: 0; padding: 14px 16px 14px 34px; width: 100%; text-align: left; border-radius: var(--r-md); background: #2A3038; line-height: 1.55; font-size: 14px; color: #E2E5E8; }
-#getapp .ga-web { background: none; border: 0; color: #9AA0A6; text-decoration: underline; padding: 10px; font: inherit; font-size: 14px; cursor: pointer; }

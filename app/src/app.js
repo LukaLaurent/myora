@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = '2.3.1';
+  const VERSION = '2.4.0';
   const KEY = 'myora.v1';
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -12,7 +12,7 @@
       recTitle: 'Recovering now', recNone: 'Nothing is recovering. Every muscle is ready.',
       readyIn: 'Ready in {t}', trainedAgo: '{t} ago', readyToTrain: 'Ready to train',
       trained: 'I trained it', again: 'Again', undo: 'Undo', close: 'Close',
-      exTitle: 'Top exercises', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomFit: 'Fit', more: 'More',
+      exTitle: 'Top exercises', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomFit: 'Fit', more: 'More', share: 'Share my body map', shareTitle: 'Share my body map', shareBtn: 'Share', shareSave: 'Save image', shareCopy: 'Copy', shareCopied: 'Copied', shareSaved: 'Saved', shareFail: 'That did not work. Try saving the image.',
       styleTitle: 'Exercise illustrations', styleText: 'How the exercise animations look.', styleNew: 'Detailed', styleOld: 'Simple',
       language: 'Language', theme: 'Theme', light: 'Light', system: 'System', dark: 'Dark',
       resetTitle: 'Reset recovery', resetText: 'Every muscle goes back to ready.', resetBtn: 'Reset all',
@@ -32,7 +32,7 @@
       recTitle: 'En récupération', recNone: 'Rien en récupération. Tous les muscles sont prêts.',
       readyIn: 'Prêt dans {t}', trainedAgo: 'Il y a {t}', readyToTrain: 'Prêt à être entraîné',
       trained: 'Je l’ai entraîné', again: 'Encore', undo: 'Annuler', close: 'Fermer',
-      exTitle: 'Exercices clés', zoomIn: 'Zoomer', zoomOut: 'Dézoomer', zoomFit: 'Ajuster', more: 'Plus',
+      exTitle: 'Exercices clés', zoomIn: 'Zoomer', zoomOut: 'Dézoomer', zoomFit: 'Ajuster', more: 'Plus', share: 'Partager ma carte', shareTitle: 'Partager ma carte', shareBtn: 'Partager', shareSave: 'Enregistrer', shareCopy: 'Copier', shareCopied: 'Copiée', shareSaved: 'Enregistrée', shareFail: 'Ça n’a pas marché. Essaie d’enregistrer l’image.',
       styleTitle: 'Illustrations des exercices', styleText: 'L’apparence des animations d’exercices.', styleNew: 'Détaillées', styleOld: 'Simples',
       language: 'Langue', theme: 'Thème', light: 'Clair', system: 'Système', dark: 'Sombre',
       resetTitle: 'Réinitialiser', resetText: 'Tous les muscles redeviennent prêts.', resetBtn: 'Tout réinitialiser',
@@ -130,12 +130,14 @@
     $('#fig-' + view).appendChild(svg);
   }
 
+  const level = k => { const r = remaining(k); return r > 0 ? 0.45 + 0.55 * (r / rec()) : 0; };
+
   function paint() {
     $$('.muscle').forEach(p => {
       const k = p.dataset.m;
-      const r = remaining(k);
-      if (r > 0) {
-        const pct = Math.round(45 + 55 * (r / rec()));
+      const f = level(k);
+      if (f > 0) {
+        const pct = Math.round(100 * f);
         p.style.fill = `color-mix(in srgb, var(--trained) ${pct}%, var(--muscle))`;
         p.classList.add('trained');
       } else {
@@ -443,10 +445,13 @@
       } else tip.classList.remove('on');
     });
     fig.addEventListener('pointerleave', () => { if (hk) group(hk, false); hk = null; tip.classList.remove('on'); });
-    fig.addEventListener('click', e => {
-      if (moved) return;
+    const map = $('#map');
+    map.addEventListener('pointerdown', e => { if (e.isPrimary) moved = false; }, true);
+    map.addEventListener('click', e => {
+      if (moved || e.target.closest('button, .seg')) return;
       const p = e.target.closest('.muscle');
       if (p) select(isPhone() && p.dataset.m === selected ? p.dataset.m : (p.dataset.m === selected ? null : p.dataset.m));
+      else if (selected && !e.target.closest('.skin')) select(null);
       else if (isPhone() && sheetFull) setSheet(false);
     });
     fig.addEventListener('keydown', e => {
@@ -680,6 +685,51 @@
     $('#restPlus').addEventListener('click', () => step(12));
   }
 
+  let shareUrl = null;
+  async function openShare() {
+    let blob;
+    try {
+      blob = await window.ShareMap.render({
+        level, front: t('front'), back: t('back'), ready: t('ready'), recovering: t('recovering'),
+        date: new Date().toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+      });
+    } catch (e) { log('error', 'share ' + e.message); return; }
+    const d = new Date(), two = n => String(n).padStart(2, '0');
+    const file = new File([blob], `myora-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.png`, { type: 'image/png' });
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    const canCopy = !canShare && !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+    if (shareUrl) URL.revokeObjectURL(shareUrl);
+    shareUrl = URL.createObjectURL(blob);
+    openOv(`
+      <div class="pk-head"><h2>${esc(t('shareTitle'))}</h2><button class="icon-btn" data-close aria-label="${esc(t('close'))}">${icon('close')}</button></div>
+      <img class="sh-img" src="${shareUrl}" width="1080" height="1350" alt="">
+      <p class="sh-msg" role="status" hidden></p>
+      <div class="sh-actions">
+        ${canCopy ? `<button class="btn ghost" id="shCopy">${esc(t('shareCopy'))}</button>` : ''}
+        <button class="btn ${canShare ? 'ghost' : 'primary'}" id="shSave">${esc(t('shareSave'))}</button>
+        ${canShare ? `<button class="btn primary" id="shGo">${esc(t('shareBtn'))}</button>` : ''}
+      </div>`, 'share');
+    const fail = e => {
+      log('error', 'share ' + e.message);
+      const m = $('.sh-msg');
+      if (m) { m.textContent = t('shareFail'); m.hidden = false; }
+    };
+    $('#shSave').addEventListener('click', e => {
+      const a = document.createElement('a');
+      a.href = shareUrl; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      e.currentTarget.textContent = t('shareSaved');
+    });
+    if (canCopy) $('#shCopy').addEventListener('click', e => {
+      const b = e.currentTarget;
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => { b.textContent = t('shareCopied'); }, fail);
+    });
+    if (canShare) $('#shGo').addEventListener('click', () => {
+      navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') fail(e); });
+    });
+    log('info', 'share map');
+  }
+
   function goTab(name) {
     $$('#tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
@@ -694,6 +744,7 @@
   bindZoom();
   bindShell();
   bindLib();
+  $('#shareBtn').addEventListener('click', openShare);
   applyLang();
   paint();
   if (window.ResizeObserver) new ResizeObserver(fitFigures).observe($('#map'));
