@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = '2.4.0';
+  const VERSION = '2.5.0';
   const KEY = 'myora.v1';
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -20,7 +20,7 @@
       version: 'Version', aboutText: 'Tap the muscles you train. Each one turns red, then recovers over {h} hours.',
       search: 'Search exercises', allMuscles: 'All muscles', anyEq: 'All', pickMuscle: 'Choose a muscle', count: '{n} exercises', count1: '1 exercise',
       noResults: 'No exercise found', noResultsText: 'Try another word or remove a filter.', clear: 'Clear filters', seeAll: 'See all {n}',
-      main: 'Main muscles', also: 'Also works', equipment: 'Equipment', animated: 'Animated',
+      main: 'Main muscles', also: 'Also works', equipment: 'Equipment',
       restTitle: 'Rest time', restText: 'How long a trained muscle takes to be ready again.', less: 'Less', moreTime: 'More', madeBy: 'Made by NovaFox', studioSub: 'More apps and games on novafox.fr',
       eq: { barbell: 'Barbell', ezbar: 'EZ bar', trapbar: 'Trap bar', dumbbell: 'Dumbbells', kettlebell: 'Kettlebell', cable: 'Cable', machine: 'Machine', bodyweight: 'Bodyweight', bar: 'Pull-up bar', dipbars: 'Dip bars', bench: 'Bench', band: 'Band', rope: 'Jump rope', wheel: 'Ab wheel', box: 'Box', plate: 'Plate', sled: 'Sled', battle: 'Battle ropes', roller: 'Wrist roller', other: 'Other' }
     },
@@ -40,7 +40,7 @@
       version: 'Version', aboutText: 'Touche les muscles que tu entraînes. Chacun passe en rouge, puis récupère en {h} heures.',
       search: 'Rechercher un exercice', allMuscles: 'Tous les muscles', anyEq: 'Tout', pickMuscle: 'Choisis un muscle', count: '{n} exercices', count1: '1 exercice',
       noResults: 'Aucun exercice trouvé', noResultsText: 'Essaie un autre mot ou retire un filtre.', clear: 'Effacer les filtres', seeAll: 'Voir les {n}',
-      main: 'Muscles principaux', also: 'Travaille aussi', equipment: 'Matériel', animated: 'Animé',
+      main: 'Muscles principaux', also: 'Travaille aussi', equipment: 'Matériel',
       restTitle: 'Temps de repos', restText: 'Le temps qu’il faut à un muscle entraîné pour être de nouveau prêt.', less: 'Moins', moreTime: 'Plus', madeBy: 'Réalisé par NovaFox', studioSub: 'D’autres applis et jeux sur novafox.fr',
       eq: { barbell: 'Barre', ezbar: 'Barre EZ', trapbar: 'Trap bar', dumbbell: 'Haltères', kettlebell: 'Kettlebell', cable: 'Poulie', machine: 'Machine', bodyweight: 'Poids du corps', bar: 'Barre de traction', dipbars: 'Barres parallèles', bench: 'Banc', band: 'Élastique', rope: 'Corde à sauter', wheel: 'Roue abdominale', box: 'Box', plate: 'Disque', sled: 'Traîneau', battle: 'Cordes ondulatoires', roller: 'Rouleau de poignets', other: 'Autre' }
     }
@@ -171,7 +171,6 @@
       down: '<path d="M6 9l6 6 6-6"/>',
       search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
       body: '<circle cx="12" cy="4.6" r="2.3"/><path d="M5.5 7.5l6.5 4.5 6.5-4.5"/><path d="M12 12v4.5"/><path d="M12 16.5l-3 4.5M12 16.5l3 4.5"/>',
-      play: '<path d="M8 5.5v13l10.5-6.5z"/>',
       minus: '<path d="M6 12h12"/>',
       plus: '<path d="M12 6v12M6 12h12"/>'
     }[name];
@@ -495,7 +494,7 @@
   const eqName = q => t('eq')[q] || q;
   const mainEq = k => X(k).eq.find(q => q !== 'bench') || X(k).eq[0];
   const norm = v => String(v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const animated = k => window.Motion.has(X(k).a) || window.Figure.list.includes(X(k).a);
+  const motionKey = k => window.Motion.has(k) ? k : X(k).a;
   const lib = { q: '', muscle: null, eq: new Set() };
   let io = null;
 
@@ -529,9 +528,9 @@
   }
 
   function illustrate(stage, k, muscles) {
-    const x = X(k), a = x.a;
+    const x = X(k), a = x.a, mo = motionKey(k);
     stage.innerHTML = '';
-    const hasFig = window.Figure.list.includes(a), hasMo = window.Motion.has(a);
+    const hasFig = window.Figure.list.includes(a), hasMo = window.Motion.has(mo);
     const useFig = hasFig && (state.style === 'classic' || !hasMo);
     stage.classList.toggle('as-map', !useFig && !hasMo);
     if (!useFig && !hasMo) { stage.innerHTML = `<div class="stage-map">${bodyMap(x.m, x.s)}</div>`; return false; }
@@ -539,7 +538,7 @@
     stage.appendChild(svg);
     const hl = muscles || x.m;
     if (useFig) window.Figure.mount(svg, a, [...new Set(hl.flatMap(m => window.MUSCLES[m].parts))], 0);
-    else window.Motion.mount(svg, a, hl, 0);
+    else window.Motion.mount(svg, mo, hl, 0);
     return true;
   }
 
@@ -573,7 +572,7 @@
     }
     const card = k => {
       const x = X(k);
-      return `<button class="xc" data-k="${k}"><span class="xc-map" data-k="${k}"></span><span class="xc-body"><span class="xc-name">${esc(x[state.lang][0])}</span><span class="xc-mus">${esc(x.m.map(m => M(m).name).join(', '))}</span><span class="xc-eq">${x.eq.map(e => `<i>${esc(eqName(e))}</i>`).join('')}</span></span>${animated(k) ? `<span class="xc-anim" title="${esc(t('animated'))}">${icon('play')}</span>` : ''}</button>`;
+      return `<button class="xc" data-k="${k}"><span class="xc-art" data-k="${k}"></span><span class="xc-body"><span class="xc-name">${esc(x[state.lang][0])}</span><span class="xc-mus">${esc(x.m.map(m => M(m).name).join(', '))}</span><span class="xc-eq">${x.eq.map(e => `<i>${esc(eqName(e))}</i>`).join('')}</span></span></button>`;
     };
     if (!lib.muscle && !lib.q.trim()) {
       const groups = [];
@@ -587,10 +586,15 @@
       groups.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
       list.innerHTML = groups.map(([g, ks]) => `<h2 class="lib-sec">${esc(g)}<span>${ks.length}</span></h2>${ks.map(card).join('')}`).join('');
     } else list.innerHTML = keys.map(card).join('');
-    const fill = el => { const x = X(el.dataset.k); el.innerHTML = bodyMap(x.m, x.s); };
-    if (!window.IntersectionObserver) { list.querySelectorAll('.xc-map').forEach(fill); return; }
-    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); } }), { root: $('#view-exercises'), rootMargin: '400px 0px' });
-    list.querySelectorAll('.xc-map').forEach(el => io.observe(el));
+    const fill = el => {
+      if (el.firstChild) return;
+      const svg = document.createElementNS(NS, 'svg');
+      el.appendChild(svg);
+      window.Motion.still(svg, motionKey(el.dataset.k), X(el.dataset.k).m);
+    };
+    if (!window.IntersectionObserver) { list.querySelectorAll('.xc-art').forEach(fill); return; }
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); } }), { root: $('#view-exercises'), rootMargin: '900px 0px' });
+    list.querySelectorAll('.xc-art').forEach(el => io.observe(el));
   }
 
   function openOv(html, kind) {
@@ -679,6 +683,14 @@
       const c = e.target.closest('.xc');
       if (c) openEx(c.dataset.k);
     });
+    const play = (e, on) => {
+      const c = e.pointerType === 'mouse' && e.target.closest('.xc');
+      if (!c || c.contains(e.relatedTarget)) return;
+      const svg = c.querySelector('.xc-art svg'), k = c.dataset.k;
+      if (svg) window.Motion[on ? 'mount' : 'still'](svg, motionKey(k), X(k).m);
+    };
+    $('#libList').addEventListener('pointerover', e => play(e, true));
+    $('#libList').addEventListener('pointerout', e => play(e, false));
     $('#xov').addEventListener('click', e => { if (e.target.id === 'xov') closeOv(); });
     const step = d => { state.rest = clamp(state.rest + d, 12, 120); save(); applyLang(); paint(); renderPanel(); log('info', 'rest ' + state.rest); };
     $('#restMinus').addEventListener('click', () => step(-12));

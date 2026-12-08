@@ -82,7 +82,7 @@
   function mirror(spec, t, hip) {
     if (spec == null) return spec;
     const u = dir(t);
-    if (Array.isArray(spec)) return [2 * t - spec[0], 2 * t - spec[1], spec[2] == null ? null : 2 * t - spec[2], spec[3]];
+    if (Array.isArray(spec)) return [2 * t - spec[0], 2 * t - spec[1], spec[2] == null ? null : 2 * t - spec[2], spec[3], spec[4]];
     const o = { s: spec.s, k: spec.k == null ? null : -spec.k };
     if (spec.r) o.r = [-spec.r[0], -spec.r[1]];
     if (spec.to) o.to = reflect(spec.to, hip, u);
@@ -115,10 +115,10 @@
     const nF = [perp[0] * fd, perp[1] * fd];
     const hip = p.at ? anchorHip(p, view, t) : p.hip;
     const ss = p.ss || [0, 0];
-    let top = add(hip, tv, SP + ss[0]);
+    let top = add(hip, tv, SP * (p.sl == null ? 1 : p.sl) + ss[0]);
     if (!fr) top = add(top, nF, ss[1]);
     const n = p.n == null ? t : p.n;
-    const J = { view, fd, t, n, tv, perp, nF, hip, top };
+    const J = { lt: p.lt, view, fd, t, n, tv, perp, nF, hip, top };
     J.neckTop = add(top, dir(n), NK);
     J.head = add(top, dir(n), NK + HR - 1.5);
     if (fr) {
@@ -168,7 +168,7 @@
       const arr = Array.isArray(spec) ? spec : [spec.r[0] + J.t, spec.r[1] + J.t, spec.r[2] == null ? null : spec.r[2] + J.t, spec.s];
       const s = arr[3] == null ? 1 : arr[3];
       j = add(root, dir(arr[0]), A * s);
-      e = add(j, dir(arr[1]), B * s);
+      e = add(j, dir(arr[1]), B * (arr[4] == null ? s : arr[4]));
       endAng = arr[2];
     } else {
       const s = spec.s == null ? 1 : spec.s;
@@ -389,7 +389,8 @@
     if (J.view === 'side') {
       return drawLimb(J, J.arm2, true, regs) + drawLimb(J, J.leg2, true, regs) + drawCore(J, regs) + drawLimb(J, J.leg, false, regs, true) + drawLimb(J, J.arm, false, regs);
     }
-    return drawLimb(J, J.leg2, false, regs) + drawLimb(J, J.leg, false, regs) + drawCore(J, regs) + drawLimb(J, J.arm2, false, regs) + drawLimb(J, J.arm, false, regs);
+    const legs = drawLimb(J, J.leg2, false, regs) + drawLimb(J, J.leg, false, regs), core = drawCore(J, regs);
+    return (J.lt ? core + legs : legs + core) + drawLimb(J, J.arm2, false, regs) + drawLimb(J, J.arm, false, regs);
   }
 
   const E = {
@@ -575,7 +576,7 @@
       keys: walkKeys({ fr: -34, fr2: -34 }).map(k => Object.assign(k, { fr: -34, fr2: -34 }))
     },
     bench_press: {
-      eq: 'barbell', trace: 'grip',
+      still: 0, eq: 'barbell', trace: 'grip',
       keys: [
         { hip: [30, 150], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-6, 99] } },
         { hip: [30, 150], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-1, 135] } }
@@ -584,7 +585,7 @@
       front: J => E.plate(gripA(J))
     },
     incline_press: {
-      eq: 'barbell', trace: 'grip',
+      still: 0, eq: 'barbell', trace: 'grip',
       keys: [
         { hip: [18, 160], t: -52, n: -40, leg: { to: [54, 192] }, arm: { to: [-12, 86] } },
         { hip: [18, 160], t: -52, n: -40, leg: { to: [54, 192] }, arm: { to: [-3, 126] } }
@@ -860,7 +861,7 @@
         stand(-4, { t: 8, leg: { to: [0, 192] }, arm: [174, 176] })
       ],
       back: (J, c) => E.tower(56, 6, E.lift(len(sub(c.J0.arm.grip, [30, 16])), [30, 16], J.arm.grip)) + E.cable([[30, 16], [56, 16]]),
-      front: J => E.cable([[30, 16], J.arm.grip]) + E.pulley([30, 16]) + E.rope(J.arm.grip, 180)
+      front: J => E.cable([[30, 16], J.arm.grip]) + E.pulley([30, 16]) + E.latBar(J.arm.grip, 12)
     },
     overhead_extension: {
       eq: 'dumbbell', trace: 'grip',
@@ -926,7 +927,7 @@
       ]
     },
     db_bench_press: {
-      eq: 'dumbbell', trace: 'grip',
+      still: 0, eq: 'dumbbell', trace: 'grip',
       keys: [
         { hip: [30, 150], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-6, 99] } },
         { hip: [30, 150], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-2, 128] } }
@@ -935,7 +936,7 @@
       front: J => E.smallPlate(gripA(J), 8)
     },
     incline_db_press: {
-      eq: 'dumbbell', trace: 'grip',
+      still: 0, eq: 'dumbbell', trace: 'grip',
       keys: [
         { hip: [18, 160], t: -52, n: -40, leg: { to: [54, 192] }, arm: { to: [-12, 86] } },
         { hip: [18, 160], t: -52, n: -40, leg: { to: [54, 192] }, arm: { to: [-4, 120] } }
@@ -944,7 +945,7 @@
       front: J => E.smallPlate(gripA(J), 8)
     },
     decline_press: {
-      eq: 'barbell', trace: 'grip',
+      still: 0, eq: 'barbell', trace: 'grip',
       keys: [
         { hip: [30, 146], t: -112, n: -118, leg: { to: [70, 170] }, arm: { to: [-8, 104] } },
         { hip: [30, 146], t: -112, n: -118, leg: { to: [70, 170] }, arm: { to: [0, 140] } }
@@ -953,7 +954,7 @@
       front: J => E.plate(gripA(J))
     },
     floor_press: {
-      eq: 'barbell', trace: 'grip',
+      still: 0, eq: 'barbell', trace: 'grip',
       keys: [
         { hip: [30, 186], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-8, 135] } },
         { hip: [30, 186], t: -90, n: -96, leg: { to: [62, 192] }, arm: { to: [-6, 162] } }
@@ -1203,30 +1204,38 @@
     return s;
   }
 
+  const boxes = {};
+  function setBox(svg, vb) {
+    svg.setAttribute('viewBox', vb.map(f).join(' '));
+    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+    return vb;
+  }
+
   function frame(svg, key) {
     const NS = 'http://www.w3.org/2000/svg';
+    if (boxes[key]) return setBox(svg, boxes[key]);
     let box = null;
     const probe = document.createElementNS(NS, 'g');
     svg.appendChild(probe);
-    for (let i = 0; i < 12; i++) {
-      probe.innerHTML = render(key, null, i / 12);
-      try {
-        const b = probe.getBBox();
-        if (b.width) box = box ? { x0: Math.min(box.x0, b.x), y0: Math.min(box.y0, b.y), x1: Math.max(box.x1, b.x + b.width), y1: Math.max(box.y1, b.y + b.height) } : { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height };
-      } catch (e) { }
-    }
+    let all = '';
+    for (let i = 0; i < 12; i++) all += render(key, null, i / 12);
+    probe.innerHTML = all;
+    try {
+      const b = probe.getBBox();
+      if (b.width) box = { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height };
+    } catch (e) { }
     svg.removeChild(probe);
+    const found = !!box;
     if (!box) box = { x0: -90, y0: 40, x1: 110, y1: G };
     const pad = 10;
-    const bottom = G + 8;
+    const bottom = EX[key].flat ? box.y1 + pad : G + 8;
     let top = Math.min(box.y0 - pad, bottom - 150);
     const h = bottom - top;
     const w = Math.max(box.x1 - box.x0 + pad * 2, h * 0.9);
     const cx = (box.x0 + box.x1) / 2;
     const vb = [cx - w / 2, top, w, h];
-    svg.setAttribute('viewBox', vb.map(f).join(' '));
-    svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
-    return vb;
+    if (found) boxes[key] = vb;
+    return setBox(svg, vb);
   }
 
   const live = new Set();
@@ -1247,16 +1256,29 @@
   function start() { if (!raf && live.size) raf = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
 
-  function mount(svg, key, muscle, offset) {
-    if (!EX[key]) return;
+  function stage(svg, key) {
     const NS = 'http://www.w3.org/2000/svg';
     svg.innerHTML = '';
     const vb = frame(svg, key);
     const ground = document.createElementNS(NS, 'g');
-    ground.innerHTML = `<rect x="${f(vb[0] - 400)}" y="${G}" width="${f(vb[2] + 800)}" height="40" class="mo-floor"/><line x1="${f(vb[0] - 400)}" y1="${G}" x2="${f(vb[0] + vb[2] + 400)}" y2="${G}" class="mo-ground"/>`;
+    if (!EX[key].flat) ground.innerHTML = `<rect x="${f(vb[0] - 400)}" y="${G}" width="${f(vb[2] + 800)}" height="40" class="mo-floor"/><line x1="${f(vb[0] - 400)}" y1="${G}" x2="${f(vb[0] + vb[2] + 400)}" y2="${G}" class="mo-ground"/>`;
     svg.appendChild(ground);
     const g = document.createElementNS(NS, 'g');
     svg.appendChild(g);
+    return g;
+  }
+
+  function still(svg, key, muscle) {
+    if (!EX[key]) return;
+    stop(svg);
+    stage(svg, key).innerHTML = render(key, muscle, EX[key].still == null ? 0.5 : EX[key].still);
+  }
+
+  function stop(svg) { for (const item of live) if (item.svg === svg) live.delete(item); }
+
+  function mount(svg, key, muscle, offset) {
+    if (!EX[key]) return;
+    const g = stage(svg, key);
     const item = { svg, g, key, muscle, offset: offset || 0 };
     g.innerHTML = render(key, muscle, 0.5);
     live.add(item);
@@ -1265,5 +1287,6 @@
 
   function snapshot(key, muscle, phase) { return render(key, muscle, phase); }
 
-  window.Motion = { mount, snapshot, list: Object.keys(EX), equipment: k => EX[k] && EX[k].eq, has: k => !!EX[k] };
+  const kit = { G, dir, add, sub, len, unit, lerp, mix, f, clamp, circ, line, rect, poly, E, gripA, gripB, stand, hang };
+  window.Motion = { mount, still, stop, snapshot, kit, define: o => Object.assign(EX, o), equipment: k => EX[k] && EX[k].eq, has: k => !!EX[k] };
 })();
